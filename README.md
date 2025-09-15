@@ -20,7 +20,8 @@ The application features a clean, intuitive interface with:
 - Full menu bar and toolbar for easy access to features
 - Print preview functionality
 
-image.png
+![Split View](screenshot.png)
+![View Only](screenshot-2.png)
 
 ## Download & Quick Start
 
