@@ -1,0 +1,77 @@
+# Markdown Reader - GitHub Repository .gitignore
+
+# ===== PYTHON =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+.venv/
+venv/
+env/
+ENV/
+
+# ===== BUILD ARTIFACTS =====
+# PyInstaller build directories
+build/
+dist/
+
+# PyInstaller spec and build files
+*.spec
+version.txt
+
+# Generated executables (distribute via GitHub Releases instead)
+*.exe
+*.app
+*.dmg
+*.pkg
+
+# Build scripts and automation
+build_executable.bat
+install.bat
+Launch_*.bat
+
+# ===== DEVELOPMENT ARTIFACTS =====
+# Icons and logos (keep source SVGs, ignore generated files)
+icon.ico   
+logos/
+
+# Documentation artifacts (keep main README and GitHub setup)
+PACKAGING_GUIDE.md
+DISTRIBUTION_README.md
+LOGO_SETUP_COMPLETE.md
+RENAME_COMPLETE.md
+GITHUB_SETUP.md
+SECURITY_AUDIT_REPORT.md
+
+# Development tools
+choose_logo.py
+fix_security_vulnerabilities.py
+
+# ===== IDE & OS FILES =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== TEMPORARY FILES =====
+*.tmp
+*.temp
+*.log
+*.bak
+
+# ===== KEEP THESE ESSENTIAL FILES =====
+# (This is just a reference - these will be tracked)
+# - markdown_reader.py
+# - run.py  
+# - README.md
+# - requirements.txt
+# - sample.md
+# - logos/svg/ (source logo files)
+# - logos/README_LOGOS.md
+# - logos/convert_logos.py

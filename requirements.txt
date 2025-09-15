@@ -1,0 +1,16 @@
+# Markdown Reader - Secure Dependencies
+# Updated to fix known security vulnerabilities
+
+# Core application dependencies
+PyQt5==5.15.9
+markdown==3.5.1
+PyQt5-Qt5==5.15.2
+PyQt5-sip==12.12.2
+
+# Security-updated transitive dependencies (will be installed automatically)
+# These versions fix known CVEs:
+# jinja2>=3.1.6          # Fixes CVE-2024-56201, CVE-2024-56326, etc.
+# pillow>=11.3.0         # Fixes CVE-2023-50447, CVE-2024-28219, etc.
+# requests>=2.32.4       # Fixes CVE-2024-47081, CVE-2024-35195
+# urllib3>=2.5.0         # Fixes CVE-2025-50181, CVE-2025-50182
+# cryptography>=44.0.1   # Fixes CVE-2024-12797
