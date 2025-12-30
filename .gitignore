@@ -1,4 +1,5 @@
-# Markdown Reader - GitHub Repository .gitignore
+# Markdown Reader - Minimal Git Repository
+# Only core application files are tracked
 
 # ===== PYTHON =====
 __pycache__/
@@ -17,33 +18,35 @@ ENV/
 build/
 dist/
 
-# PyInstaller spec and build files
+# Build configuration and scripts
 *.spec
+build_executable.bat
+verify_build.py
 version.txt
+_version.py
+update_version.py
 
-# Generated executables (distribute via GitHub Releases instead)
+# Generated executables
 *.exe
 *.app
 *.dmg
 *.pkg
 
-# Build scripts and automation
-build_executable.bat
-install.bat
-Launch_*.bat
+# All batch files except core
+*.bat
 
 # ===== DEVELOPMENT ARTIFACTS =====
-# Icons and logos (keep source SVGs, ignore generated files)
+# Icons and logos
 icon.ico   
 logos/
+github_poster.pdf
+github_poster.png
+github_poster.svg
+github_poster.psd
 
-# Documentation artifacts (keep main README and GitHub setup)
-PACKAGING_GUIDE.md
-DISTRIBUTION_README.md
-LOGO_SETUP_COMPLETE.md
-RENAME_COMPLETE.md
-GITHUB_SETUP.md
-SECURITY_AUDIT_REPORT.md
+# All documentation except README.md
+*.md
+!README.md
 
 # Development tools
 choose_logo.py
@@ -52,6 +55,7 @@ fix_security_vulnerabilities.py
 # ===== IDE & OS FILES =====
 .vscode/
 .idea/
+.obsidian/
 *.swp
 *.swo
 *~
@@ -65,13 +69,13 @@ desktop.ini
 *.log
 *.bak
 
-# ===== KEEP THESE ESSENTIAL FILES =====
-# (This is just a reference - these will be tracked)
-# - markdown_reader.py
-# - run.py  
+# ===== TRACKED FILES (Core Application Only) =====
+# Only these files are tracked in git:
+# - .gitignore
 # - README.md
+# - markdown_reader.py
 # - requirements.txt
+# - run.py
 # - sample.md
-# - logos/svg/ (source logo files)
-# - logos/README_LOGOS.md
-# - logos/convert_logos.py
+# - screenshot.png
+# - screenshot-2.png

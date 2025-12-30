@@ -215,7 +215,7 @@ This project is open source and available under the MIT License.
 
 ## Author
 
-Created as a simple, efficient markdown viewer for daily use.
+Created as a simple, efficient markdown reader and editor for daily use.
 
 ---
 

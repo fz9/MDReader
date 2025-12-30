@@ -8,16 +8,23 @@ import os
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QTextBrowser, QVBoxLayout, 
                            QWidget, QMenuBar, QAction, QFileDialog, QMessageBox, 
                            QHBoxLayout, QToolBar, QSplitter, QTextEdit, QTabWidget)
-from PyQt5.QtCore import Qt, QUrl
+from PyQt5.QtCore import Qt, QUrl, QTimer
 from PyQt5.QtGui import QIcon, QKeySequence, QFont
 from PyQt5.QtPrintSupport import QPrinter, QPrintDialog, QPrintPreviewDialog
 import markdown
+
+# Import version information
+try:
+    from _version import __version__
+except ImportError:
+    __version__ = "1.0.0"
 
 class MarkdownReader(QMainWindow):
     def __init__(self):
         super().__init__()
         self.current_file = None
         self.markdown_content = ""
+        self.is_syncing_scroll = False  # Flag to prevent infinite scroll loops
         self.init_ui()
         
     def init_ui(self):
@@ -52,6 +59,10 @@ class MarkdownReader(QMainWindow):
         splitter.addWidget(self.text_editor)
         splitter.addWidget(self.text_browser)
         splitter.setSizes([400, 600])  # Set initial sizes
+        
+        # Connect scroll synchronization
+        self.text_editor.verticalScrollBar().valueChanged.connect(self.sync_editor_to_preview)
+        self.text_browser.verticalScrollBar().valueChanged.connect(self.sync_preview_to_editor)
         
         # Add tabs
         self.tab_widget.addTab(splitter, "Editor & Preview")
@@ -231,6 +242,13 @@ class MarkdownReader(QMainWindow):
     def update_preview(self):
         """Update the markdown preview"""
         try:
+            # Save current scroll positions before updating
+            editor_scrollbar = self.text_browser.verticalScrollBar()
+            preview_scrollbar = self.preview_browser.verticalScrollBar()
+            
+            saved_editor_scroll = editor_scrollbar.value()
+            saved_preview_scroll = preview_scrollbar.value()
+            
             markdown_text = self.text_editor.toPlainText()
             
             # Configure markdown with extensions for better rendering
@@ -310,14 +328,76 @@ class MarkdownReader(QMainWindow):
             </html>
             """
             
+            # Temporarily disable scroll sync to prevent interference during HTML rendering
+            self.is_syncing_scroll = True
+            
             self.text_browser.setHtml(styled_html)
             self.preview_browser.setHtml(styled_html)
             self.markdown_content = styled_html
+            
+            # Always restore scroll positions after HTML rendering
+            # This prevents the preview from jumping to the top on every edit
+            QTimer.singleShot(10, lambda: self.restore_scroll_position(editor_scrollbar, saved_editor_scroll))
+            QTimer.singleShot(10, lambda: self.restore_scroll_position(preview_scrollbar, saved_preview_scroll))
+            
+            # Re-enable scroll sync after a longer delay to allow rendering to complete
+            QTimer.singleShot(100, lambda: setattr(self, 'is_syncing_scroll', False))
             
         except Exception as e:
             error_html = f"<p><strong>Error rendering markdown:</strong></p><pre>{str(e)}</pre>"
             self.text_browser.setHtml(error_html)
             self.preview_browser.setHtml(error_html)
+            self.is_syncing_scroll = False
+    
+    def restore_scroll_position(self, scrollbar, position):
+        """Restore a scrollbar to a specific position"""
+        self.is_syncing_scroll = True
+        scrollbar.setValue(position)
+        self.is_syncing_scroll = False
+    
+    def sync_editor_to_preview(self):
+        """Synchronize preview scroll position when editor is scrolled"""
+        if self.is_syncing_scroll:
+            return
+        
+        self.is_syncing_scroll = True
+        
+        editor_scrollbar = self.text_editor.verticalScrollBar()
+        preview_scrollbar = self.text_browser.verticalScrollBar()
+        
+        # Calculate scroll position as a ratio
+        if editor_scrollbar.maximum() > 0:
+            scroll_ratio = editor_scrollbar.value() / editor_scrollbar.maximum()
+        else:
+            scroll_ratio = 0
+        
+        # Apply the same ratio to preview scrollbar
+        new_preview_position = int(scroll_ratio * preview_scrollbar.maximum())
+        preview_scrollbar.setValue(new_preview_position)
+        
+        self.is_syncing_scroll = False
+    
+    def sync_preview_to_editor(self):
+        """Synchronize editor scroll position when preview is scrolled"""
+        if self.is_syncing_scroll:
+            return
+        
+        self.is_syncing_scroll = True
+        
+        editor_scrollbar = self.text_editor.verticalScrollBar()
+        preview_scrollbar = self.text_browser.verticalScrollBar()
+        
+        # Calculate scroll position as a ratio
+        if preview_scrollbar.maximum() > 0:
+            scroll_ratio = preview_scrollbar.value() / preview_scrollbar.maximum()
+        else:
+            scroll_ratio = 0
+        
+        # Apply the same ratio to editor scrollbar
+        new_editor_position = int(scroll_ratio * editor_scrollbar.maximum())
+        editor_scrollbar.setValue(new_editor_position)
+        
+        self.is_syncing_scroll = False
             
     def print_preview(self):
         """Show print preview dialog"""
@@ -344,8 +424,8 @@ class MarkdownReader(QMainWindow):
         QMessageBox.about(
             self,
             "About Markdown Reader",
-            """
-            <h3>Markdown Reader v1.0</h3>
+            f"""
+            <h3>Markdown Reader v{__version__}</h3>
             <p>A simple Python application for viewing and printing markdown files.</p>
             <p><strong>Features:</strong></p>
             <ul>
@@ -353,6 +433,7 @@ class MarkdownReader(QMainWindow):
                 <li>Live preview with syntax highlighting</li>
                 <li>Print support with preview</li>
                 <li>Tabbed interface for editing and preview</li>
+                <li>Synchronized scrolling between editor and preview</li>
             </ul>
             <p><strong>Built with:</strong> Python, PyQt5, and the markdown library</p>
             """
@@ -367,11 +448,11 @@ def main():
     """Main function to run the application"""
     app = QApplication(sys.argv)
     app.setApplicationName("Markdown Reader")
-    app.setApplicationVersion("1.0")
+    app.setApplicationVersion(__version__)
     
     # Create and show the main window
-    viewer = MarkdownReader()
-    viewer.show()
+    reader = MarkdownReader()
+    reader.show()
     
     # If a file path is provided as command line argument, open it
     if len(sys.argv) > 1:
@@ -380,12 +461,12 @@ def main():
             try:
                 with open(file_path, 'r', encoding='utf-8') as file:
                     content = file.read()
-                    viewer.text_editor.setPlainText(content)
-                    viewer.current_file = file_path
-                    viewer.setWindowTitle(f"Markdown Reader - {os.path.basename(file_path)}")
-                    viewer.update_preview()
+                    reader.text_editor.setPlainText(content)
+                    reader.current_file = file_path
+                    reader.setWindowTitle(f"Markdown Reader - {os.path.basename(file_path)}")
+                    reader.update_preview()
             except Exception as e:
-                QMessageBox.critical(viewer, "Error", f"Could not open file:\n{str(e)}")
+                QMessageBox.critical(reader, "Error", f"Could not open file:\n{str(e)}")
     
     # Run the application
     sys.exit(app.exec_())
